@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<style>
+  @font-face {
+    font-family: 'Estedad';
+    src: url('file:///C:/Windows/Fonts/Estedad-Black.ttf') format('truetype');
+    font-weight: 900;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Estedad';
+    src: url('file:///C:/Windows/Fonts/Estedad-Bold.ttf') format('truetype');
+    font-weight: 700 800;
+    font-style: normal;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #1B2330;
+    font-family: 'Estedad', 'Tahoma', sans-serif;
+  }
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+  }
+  #camera-wrap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  .bg-img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 1080px;
+    object-fit: cover;
+    display: none;
+  }
+  #bg-bedroom, #bg-hallway, #bg-conference { width: 1920px; }
+  #bg-street { width: 4354px; object-fit: fill; }
+  #svg-layer, #hud-layer, #caption-layer {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <div id="camera-wrap">
+      <img id="bg-bedroom" class="bg-img" src="../assets/backgrounds/bg_bedroom.jpeg" />
+      <img id="bg-street" class="bg-img" src="../assets/backgrounds/bg_street_4x1.jpeg" />
+      <img id="bg-hallway" class="bg-img" src="../assets/backgrounds/bg_hallway.jpeg" />
+      <img id="bg-conference" class="bg-img" src="../assets/backgrounds/bg_conference.jpeg" />
+      <div id="svg-layer"></div>
+    </div>
+    <div id="hud-layer"></div>
+    <div id="caption-layer"></div>
+  </div>
+  <script src="./rig.js"></script>
+  <script src="./scenes.js"></script>
+  <script>
+    window.__AUDIO_DATA__ = null;
+    const bgs = {
+      bedroom: document.getElementById('bg-bedroom'),
+      street: document.getElementById('bg-street'),
+      hallway: document.getElementById('bg-hallway'),
+      conference: document.getElementById('bg-conference'),
+    };
+    let lastBg = null;
+
+    window.initTimeline = async function () {
+      const res = await fetch('./audio_data.json');
+      window.__AUDIO_DATA__ = await res.json();
+      await document.fonts.ready;
+      await Promise.all(Object.values(bgs).map(img => img.decode().catch(() => {})));
+      return window.__AUDIO_DATA__;
+    };
+
+    window.renderFrame = function (frameIdx) {
+      const data = window.__AUDIO_DATA__;
+      const t = frameIdx / data.fps;
+      const st = window.RicksScenes.renderFrameState(t, frameIdx, data);
+
+      if (lastBg !== st.bgId) {
+        for (const [k, el] of Object.entries(bgs)) {
+          el.style.display = (k === st.bgId) ? 'block' : 'none';
+        }
+        lastBg = st.bgId;
+      }
+      if (st.bgId === 'street') {
+        bgs.street.style.transform = `translate3d(${st.bgX.toFixed(1)}px, 0, 0)`;
+      }
+      document.getElementById('camera-wrap').style.transform = st.camTransform;
+      document.getElementById('svg-layer').innerHTML = st.stageInner;
+      document.getElementById('hud-layer').innerHTML = st.hudSvg;
+      document.getElementById('caption-layer').innerHTML = st.captionHtml;
+    };
+  </script>
+</body>
+</html>
