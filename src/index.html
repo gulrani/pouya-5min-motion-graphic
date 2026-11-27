@@ -2,16 +2,17 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8" />
+<title>۵ دقیقه دیگه اونجام! — Studio 2D Motion Graphic</title>
 <style>
   @font-face {
     font-family: 'Estedad';
-    src: url('file:///C:/Windows/Fonts/Estedad-Black.ttf') format('truetype');
+    src: url('../assets/fonts/Estedad-Black.ttf') format('truetype');
     font-weight: 900;
     font-style: normal;
   }
   @font-face {
     font-family: 'Estedad';
-    src: url('file:///C:/Windows/Fonts/Estedad-Bold.ttf') format('truetype');
+    src: url('../assets/fonts/Estedad-Bold.ttf') format('truetype');
     font-weight: 700 800;
     font-style: normal;
   }
@@ -22,6 +23,7 @@
     overflow: hidden;
     background: #1B2330;
     font-family: 'Estedad', 'Tahoma', sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
   #stage {
     position: relative;
@@ -69,6 +71,7 @@
     <div id="hud-layer"></div>
     <div id="caption-layer"></div>
   </div>
+  <script src="./anim_math.js"></script>
   <script src="./rig.js"></script>
   <script src="./scenes.js"></script>
   <script>

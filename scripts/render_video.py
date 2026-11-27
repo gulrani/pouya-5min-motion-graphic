@@ -7,11 +7,12 @@ import socketserver
 import subprocess
 import threading
 import time
+import shutil
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-WS = Path(r"c:\Users\G-family\Desktop\New folder (13)")
-FFMPEG = r"C:\Users\G-family\Desktop\AIStudio2API-Portable-Win64\AIStudio2API-Portable\runtime\motion-python\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v9.0.2.exe"
+WS = Path(__file__).resolve().parent.parent
+FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
